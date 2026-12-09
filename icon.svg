@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Zipwork faceted diamond emblem">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08050d"/><stop offset="1" stop-color="#1a0b2b"/></linearGradient>
+    <linearGradient id="gem" x1=".12" y1=".08" x2=".88" y2=".94"><stop stop-color="#ff8ad2"/><stop offset=".48" stop-color="#b85cff"/><stop offset="1" stop-color="#6c2bd9"/></linearGradient>
+    <linearGradient id="facet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd0ec"/><stop offset="1" stop-color="#e987ff"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <path d="M160 94h192l94 115-190 210L66 209z" fill="url(#gem)"/>
+  <path d="M160 94h192l-46 115H206z" fill="url(#facet)" opacity=".92"/>
+  <path d="M66 209h140l50 210z" fill="#ff73bd" opacity=".9"/>
+  <path d="M346 209h100L256 419z" fill="#8f45ed" opacity=".94"/>
+  <path d="M206 209h140l-90 210z" fill="#cb77ff" opacity=".8"/>
+  <path d="M160 94 206 209 66 209z" fill="#ffb2df" opacity=".72"/>
+  <path d="M352 94 346 209l100 0z" fill="#ed98ff" opacity=".72"/>
+  <path d="M66 209h380" fill="none" stroke="#fff0fb" stroke-opacity=".55" stroke-width="5"/>
+</svg>

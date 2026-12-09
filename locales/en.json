@@ -1,4 +1,7 @@
 {
+  "brand": {
+    "tag": "ZIP → GITHUB"
+  },
   "nav": {
     "workspace": "WORKSPACE",
     "dashboard": "Dashboard",
@@ -14,6 +17,12 @@
     "workspace": "Workspace",
     "newProject": "New project",
     "toggleTheme": "Switch color theme"
+  },
+  "pwa": {
+    "install": "Install app",
+    "installed": "Zipwork is installed and ready.",
+    "iosInstructions": "In Safari, open Share, then choose Add to Home Screen.",
+    "installError": "Could not start installation in this browser."
   },
   "glow": {
     "label": "Glow",
@@ -129,7 +138,7 @@
     "title": "Publish this app",
     "subtitle": "Commit this app’s files directly to your repository, then configure GitHub Pages.",
     "archiveTitle": "No ZIP upload needed",
-    "archiveBody": "Publish the current app files and folders directly from this workspace. Existing repository files are preserved; only matching app files are updated.",
+    "archiveBody": "Publish this workspace’s app files into the selected Pages source (repository root or /docs). Files outside that app location are preserved.",
     "pushKicker": "SOURCE COMMIT",
     "pushTitle": "Commit and push app files",
     "pushBody": "Create a separate Git commit containing this app’s source files and folders, directly through GitHub.",

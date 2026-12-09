@@ -116,3 +116,21 @@ html[data-glow="on"] .glow-state { background: rgba(255, 105, 186, .17); color: 
 .publish-card button:disabled { opacity: .58; cursor: wait; }
 @media (max-width: 700px) { .publish-grid { grid-template-columns: 1fr; }.publish-card { padding: 16px; }.publish-card > p { min-height: 0; } }
 @media (max-width: 700px) { .section-head { align-items: center; }.tab-list { min-width: 0; flex: 1; justify-content: flex-start; gap: 14px; overflow-x: auto; scrollbar-width: thin; }.tab-button { flex: 0 0 auto; }.api-pill { flex: none; } }
+
+/* Brand emblem and installable app controls */
+.brand { gap: 9px; }
+.brand-emblem { width: 31px; height: 31px; display: grid; place-items: center; flex: none; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-soft); }
+.brand-emblem svg { display: block; width: 23px; height: 23px; }
+.brand-emblem path:nth-child(1) { fill: var(--glow-violet, var(--primary)); }
+.brand-emblem path:nth-child(2) { fill: var(--primary-dark); }
+.brand-emblem path:nth-child(3) { fill: var(--accent); }
+.brand-emblem path:nth-child(4) { fill: var(--glow-pink, var(--primary)); }
+.brand-copy { display: grid; justify-items: start; gap: 4px; }
+.brand-name { line-height: 1; }
+.brand-tag { padding: 3px 5px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font: 7px var(--mono); letter-spacing: .8px; line-height: 1; }
+.install-app-button { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 10px; font-weight: 600; cursor: pointer; }
+.install-app-button:hover { border-color: var(--primary); color: var(--primary); }
+.install-app-button:disabled { opacity: .6; cursor: wait; }
+.install-app-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+@media (max-width: 700px) { .install-app-button { width: 40px; min-height: 40px; padding: 0; }.install-app-button span { display: none; }.top-actions { gap: 7px; } }
+@media (prefers-reduced-motion: reduce) { .install-app-button { transition: none; } }

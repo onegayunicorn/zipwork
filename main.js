@@ -457,6 +457,40 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateProjectUI();
   };
 
+  let installPrompt = null;
+  const installButton = $('#installApp');
+  const isIOSInstall = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOSInstall && !window.matchMedia('(display-mode: standalone)').matches && !navigator.standalone) installButton.hidden = false;
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    installButton.hidden = true;
+    notify(t('pwa.installed'), 'success');
+  });
+  installButton.addEventListener('click', async () => {
+    if (!installPrompt) {
+      if (isIOSInstall) notify(t('pwa.iosInstructions'), 'info');
+      return;
+    }
+    installButton.disabled = true;
+    try {
+      const promptEvent = installPrompt;
+      await promptEvent.prompt();
+      await promptEvent.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+    } catch (_) {
+      notify(t('pwa.installError'), 'error');
+    } finally { installButton.disabled = false; }
+  });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register(new URL('sw.js', location.href)).catch(() => { /* Offline caching is an optional enhancement. */ });
+  }
+
   initPublish({ $, t, setBusy, notify });
   hydrate();
 });

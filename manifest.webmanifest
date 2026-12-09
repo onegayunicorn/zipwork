@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Zipwork — ZIP & GitHub Workspace",
+  "short_name": "Zipwork",
+  "description": "Upload, inspect, and publish ZIP projects to GitHub.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090512",
+  "theme_color": "#090512",
+  "categories": ["developer", "utilities"],
+  "icons": [
+    { "src": "./icon.svg", "sizes": "192x192 512x512", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

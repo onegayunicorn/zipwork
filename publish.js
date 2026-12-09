@@ -1,4 +1,4 @@
-const APP_FILES = ['index.html', 'styles.css', 'main.js', 'publish.js', 'locales/en.json', 'miniapp.i18n.json'];
+const APP_FILES = ['index.html', 'styles.css', 'main.js', 'publish.js', 'manifest.webmanifest', 'sw.js', 'icon.svg', 'locales/en.json', 'miniapp.i18n.json'];
 const API_ROOT = 'https://api.github.com';
 
 export function initPublish({ $, t, setBusy, notify }) {
@@ -72,6 +72,7 @@ export function initPublish({ $, t, setBusy, notify }) {
     try {
       const files = await readAppFiles();
       const repoPath = `/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}`;
+      const publishPrefix = $('#pagesPath').value === '/docs' ? 'docs/' : '';
       const refPath = `${repoPath}/git/ref/heads/${encodeURIComponent(branch)}`;
       const ref = await githubRequest(refPath, token);
       const parentSha = ref.object?.sha;
@@ -85,7 +86,7 @@ export function initPublish({ $, t, setBusy, notify }) {
           method: 'POST',
           body: JSON.stringify({ content: file.content, encoding: 'utf-8' }),
         });
-        return { path: file.path, mode: '100644', type: 'blob', sha: blob.sha };
+        return { path: `${publishPrefix}${file.path}`, mode: '100644', type: 'blob', sha: blob.sha };
       }));
       const tree = await githubRequest(`${repoPath}/git/trees`, token, {
         method: 'POST',

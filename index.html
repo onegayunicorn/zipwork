@@ -1,7 +1,13 @@
 <!DOCTYPE html><html lang="en" data-glow="on" dir="ltr"><head><link rel="preload" href="_miniapp/i18n/manifest.json" as="fetch" type="application/json" crossorigin="anonymous">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f4f6f4">
+  <meta name="theme-color" content="#090512">
+  <meta name="description" content="A ZIP workspace for exploring archives and publishing projects to GitHub.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Zipwork">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <title>Zipwork — ZIP &amp; GitHub workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -18,8 +24,8 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="Main navigation">
       <a class="brand" href="#workspace" aria-label="Zipwork home">
-        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span>zipwork<span class="brand-period">.</span></span>
+        <span class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 512 512"><path d="M160 94h192l94 115-190 210L66 209z"></path><path d="M160 94h192l-46 115H206z"></path><path d="M66 209h140l50 210z"></path><path d="M346 209h100L256 419z"></path></svg></span>
+        <span class="brand-copy"><span class="brand-name">zipwork<span class="brand-period">.</span></span><span class="brand-tag" data-i18n="brand.tag">ZIP → GITHUB</span></span>
       </a>
       <div class="side-label" data-i18n="nav.workspace">WORKSPACE</div>
       <nav class="side-nav" aria-label="Workspace">
@@ -42,6 +48,7 @@
       <header class="topbar">
         <div class="breadcrumbs"><span data-i18n="header.workspace">Workspace</span><span class="crumb-slash">/</span><strong id="crumbName" data-i18n="header.newProject">New project</strong></div>
         <div class="top-actions">
+          <button id="installApp" class="install-app-button" type="button" aria-label="Install app" data-i18n-aria-label="pwa.install" hidden=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"></path></svg><span data-i18n="pwa.install">Install app</span></button>
           <button id="themeToggle" class="icon-button theme-toggle" type="button" aria-label="Switch color theme" data-i18n-aria-label="header.toggleTheme"><span class="theme-glyph" aria-hidden="true">◐</span></button>
           <button id="glowToggle" class="glow-toggle" type="button" aria-label="Turn ambient glow off" aria-pressed="true" data-i18n-aria-label="glow.turnOff"><span class="glow-diamond" aria-hidden="true"></span><span data-i18n="glow.label">Glow</span><span id="glowState" class="glow-state" data-i18n="glow.on">On</span></button>
           <div class="avatar" aria-label="Guest profile">G</div>
@@ -119,7 +126,7 @@
 
         <section class="tool-panel" id="panel-publish" role="tabpanel" aria-labelledby="tab-publish" data-panel="publish" hidden="">
           <div class="panel-heading"><div><div class="panel-kicker" data-i18n="publish.step">APP REPOSITORY · DEPLOY</div><h2 data-i18n="publish.title">Publish this app</h2><p data-i18n="publish.subtitle">Commit this app’s files directly to your repository, then configure GitHub Pages.</p></div><span class="github-mark" aria-hidden="true">GH</span></div>
-          <div class="publish-notice"><strong data-i18n="publish.archiveTitle">No ZIP upload needed</strong><p data-i18n="publish.archiveBody">Publish the current app files and folders directly from this workspace. Existing repository files are preserved; only matching app files are updated.</p></div>
+          <div class="publish-notice"><strong data-i18n="publish.archiveTitle">No ZIP upload needed</strong><p data-i18n="publish.archiveBody">Publish this workspace’s app files into the selected Pages source (repository root or /docs). Files outside that app location are preserved.</p></div>
           <div class="publish-grid">
             <section class="publish-card" aria-labelledby="publishPushTitle">
               <div class="aside-label" data-i18n="publish.pushKicker">SOURCE COMMIT</div><h3 id="publishPushTitle" data-i18n="publish.pushTitle">Commit and push app files</h3><p data-i18n="publish.pushBody">Create a separate Git commit containing this app’s source files and folders, directly through GitHub.</p>
