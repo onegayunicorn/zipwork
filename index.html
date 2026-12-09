@@ -1,0 +1,610 @@
+<!DOCTYPE html><html lang="en" data-glow="on" dir="ltr"><head><link rel="preload" href="_miniapp/i18n/manifest.json" as="fetch" type="application/json" crossorigin="anonymous">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f6f4">
+  <title>Zipwork — ZIP &amp; GitHub workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient-glow-stage" aria-hidden="true">
+    <div class="glow-flow glow-flow-one"></div>
+    <div class="glow-flow glow-flow-two"></div>
+    <div class="glow-flow glow-flow-three"></div>
+    <div class="diamond-lattice"></div>
+  </div>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#workspace" aria-label="Zipwork home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>zipwork<span class="brand-period">.</span></span>
+      </a>
+      <div class="side-label" data-i18n="nav.workspace">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Workspace">
+        <button class="nav-item active" data-view="upload" type="button"><span class="nav-icon icon-grid" aria-hidden="true"></span><span data-i18n="nav.dashboard">Dashboard</span></button>
+        <button class="nav-item" data-view="upload" type="button"><span class="nav-icon icon-upload" aria-hidden="true"></span><span data-i18n="nav.upload">Upload archive</span></button>
+        <button class="nav-item" data-view="files" type="button"><span class="nav-icon icon-folder" aria-hidden="true"></span><span data-i18n="nav.files">File explorer</span></button>
+        <button class="nav-item" data-view="git" type="button"><span class="nav-icon icon-branch" aria-hidden="true"></span><span data-i18n="nav.github">GitHub push</span></button>
+        <button class="nav-item" data-view="publish" type="button"><span class="nav-icon icon-branch" aria-hidden="true"></span><span data-i18n="nav.publish">Publish app</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection-card">
+          <span class="connection-dot" aria-hidden="true"></span>
+          <div><strong data-i18n="nav.localWorkspace">Your workspace</strong><small id="connectionLabel" data-i18n="nav.noArchive">No archive loaded</small></div>
+        </div>
+        <div class="side-foot"><span data-i18n="nav.version">ZIP WORKSPACE</span><span>v1.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area" id="workspace">
+      <header class="topbar">
+        <div class="breadcrumbs"><span data-i18n="header.workspace">Workspace</span><span class="crumb-slash">/</span><strong id="crumbName" data-i18n="header.newProject">New project</strong></div>
+        <div class="top-actions">
+          <button id="themeToggle" class="icon-button theme-toggle" type="button" aria-label="Switch color theme" data-i18n-aria-label="header.toggleTheme"><span class="theme-glyph" aria-hidden="true">◐</span></button>
+          <button id="glowToggle" class="glow-toggle" type="button" aria-label="Turn ambient glow off" aria-pressed="true" data-i18n-aria-label="glow.turnOff"><span class="glow-diamond" aria-hidden="true"></span><span data-i18n="glow.label">Glow</span><span id="glowState" class="glow-state" data-i18n="glow.on">On</span></button>
+          <div class="avatar" aria-label="Guest profile">G</div>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="page-heading">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="heading.eyebrow">ZIP MANAGEMENT, SIMPLIFIED</span></div>
+            <h1><span data-i18n="heading.titlePrefix">Your files,</span> <em data-i18n="heading.titleAccent">in good order.</em></h1>
+            <p data-i18n="heading.subtitle">Unpack an archive, explore its contents, and send it straight to GitHub.</p>
+          </div>
+          <div class="project-chip"><span class="chip-icon" aria-hidden="true">⌘</span><span id="projectName" data-i18n="heading.noProject">No project yet</span><span class="chip-caret" aria-hidden="true">⌄</span></div>
+        </section>
+
+        <section class="stats-row" aria-label="Workspace status">
+          <article class="stat-card"><div class="stat-top"><span data-i18n="stats.archive">CURRENT ARCHIVE</span><span class="stat-symbol symbol-archive" aria-hidden="true"></span></div><strong id="statArchive" data-i18n="stats.none">—</strong><small id="statArchiveHint" data-i18n="stats.waiting">Waiting for upload</small></article>
+          <article class="stat-card"><div class="stat-top"><span data-i18n="stats.files">FILES FOUND</span><span class="stat-symbol symbol-files" aria-hidden="true"></span></div><strong id="statFiles">—</strong><small data-i18n="stats.afterExtract">Available after extraction</small></article>
+          <article class="stat-card"><div class="stat-top"><span data-i18n="stats.destination">PUSH DESTINATION</span><span class="stat-symbol symbol-git" aria-hidden="true"></span></div><strong id="statRepo" class="stat-repo" data-i18n="stats.notConnected">Not connected</strong><small id="statBranch">—</small></article>
+        </section>
+
+        <div class="section-head">
+          <div class="tab-list" role="tablist" aria-label="Project tools">
+            <button class="tab-button active" id="tab-upload" type="button" role="tab" aria-selected="true" aria-controls="panel-upload" data-view="upload"><span class="tab-index">01</span><span data-i18n="tabs.upload">Upload</span></button>
+            <button class="tab-button" id="tab-files" type="button" role="tab" aria-selected="false" aria-controls="panel-files" data-view="files"><span class="tab-index">02</span><span data-i18n="tabs.files">File tree</span></button>
+            <button class="tab-button" id="tab-git" type="button" role="tab" aria-selected="false" aria-controls="panel-git" data-view="git"><span class="tab-index">03</span><span data-i18n="tabs.git">GitHub push</span></button>
+            <button class="tab-button" id="tab-download" type="button" role="tab" aria-selected="false" aria-controls="panel-download" data-view="download"><span class="tab-index">04</span><span data-i18n="tabs.download">Download</span></button>
+            <button class="tab-button" id="tab-publish" type="button" role="tab" aria-selected="false" aria-controls="panel-publish" data-view="publish"><span class="tab-index">05</span><span data-i18n="tabs.publish">Publish app</span></button>
+          </div>
+          <button class="api-pill" id="apiSettingsButton" type="button"><span class="api-indicator" aria-hidden="true"></span><span data-i18n="tabs.api">API settings</span></button>
+        </div>
+
+        <section class="tool-panel" id="panel-upload" role="tabpanel" aria-labelledby="tab-upload" data-panel="upload">
+          <div class="panel-heading"><div><div class="panel-kicker" data-i18n="upload.step">STEP 01 · GET STARTED</div><h2 data-i18n="upload.title">Bring in an archive</h2><p data-i18n="upload.subtitle">Choose a ZIP to make it the active project in your workspace.</p></div><span class="step-badge">01 <span data-i18n="upload.of04">/ 04</span></span></div>
+          <div class="upload-layout">
+            <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Choose a ZIP archive or drop it here" data-i18n-aria-label="upload.dropLabel">
+              <input id="zipInput" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden="">
+              <div class="upload-illustration" aria-hidden="true"><span class="upload-box"><span class="upload-arrow"></span><span class="upload-base"></span></span><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span></div>
+              <h3 data-i18n="upload.dropTitle">Drop your ZIP right here</h3><p><span data-i18n="upload.dropPrompt">or</span> <button type="button" class="text-action" id="browseButton" data-i18n="upload.browse">browse files</button> <span data-i18n="upload.dropSuffix">on your device</span></p>
+              <div class="file-limit"><span class="zip-tag">ZIP</span><span data-i18n="upload.limit">ZIP archives only · Upload limits depend on your server</span></div>
+            </div>
+            <aside class="upload-aside">
+              <div class="aside-label" data-i18n="upload.howItWorks">HOW IT WORKS</div>
+              <ol class="steps-list"><li class="step-row current"><span class="step-number">01</span><div><strong data-i18n="upload.step1Title">Upload archive</strong><small data-i18n="upload.step1Body">Add a ZIP from your device</small></div><span class="step-check" aria-hidden="true">↗</span></li><li class="step-row"><span class="step-number">02</span><div><strong data-i18n="upload.step2Title">Explore contents</strong><small data-i18n="upload.step2Body">Extract and browse files</small></div><span class="step-check" aria-hidden="true">↗</span></li><li class="step-row"><span class="step-number">03</span><div><strong data-i18n="upload.step3Title">Ship to GitHub</strong><small data-i18n="upload.step3Body">Push to your repository</small></div><span class="step-check" aria-hidden="true">↗</span></li></ol>
+              <div class="privacy-note"><span class="lock-icon" aria-hidden="true">▣</span><span data-i18n="upload.privacy">Your GitHub token is only sent with your push request and is never saved here.</span></div>
+            </aside>
+          </div>
+          <div class="upload-progress" id="uploadProgress" hidden=""><div class="progress-top"><span id="uploadFileName"></span><span id="uploadPercent">0%</span></div><div class="progress-track"><span id="progressBar"></span></div></div>
+          <div id="archiveSummary" class="archive-summary" hidden=""><span class="summary-file-icon" aria-hidden="true">ZIP</span><div class="summary-copy"><strong id="summaryName"></strong><small id="summaryId"></small></div><button class="quiet-button" id="extractButton" type="button" data-i18n="upload.extract">Extract files</button></div>
+        </section>
+
+        <section class="tool-panel" id="panel-files" role="tabpanel" aria-labelledby="tab-files" data-panel="files" hidden="">
+          <div class="panel-heading"><div><div class="panel-kicker" data-i18n="files.step">STEP 02 · EXPLORE</div><h2 data-i18n="files.title">Inside your archive</h2><p data-i18n="files.subtitle">A tidy view of everything extracted from your ZIP.</p></div><button class="quiet-button" id="refreshFiles" type="button" data-i18n="files.refresh">Refresh tree</button></div>
+          <div class="file-browser"><div class="browser-toolbar"><div class="browser-path"><span class="folder-mini" aria-hidden="true"></span><span id="treeRootName" data-i18n="files.projectRoot">project root</span></div><span class="file-count" id="fileCount">0 items</span></div><div id="fileTree" class="file-tree" role="tree" aria-label="Archive file tree" data-i18n-aria-label="files.treeLabel"></div><div class="empty-state" id="treeEmpty"><span class="empty-glyph" aria-hidden="true">⌁</span><strong data-i18n="files.emptyTitle">Nothing to explore yet</strong><p data-i18n="files.emptyBody">Upload an archive, then extract it to see its files here.</p><button class="text-action" type="button" data-view="upload" data-i18n="files.goUpload">Go to upload →</button></div></div>
+          <div class="selected-file" id="selectedFile" hidden=""><span class="selected-file-label" data-i18n="files.selected">SELECTED PATH</span><code id="selectedPath"></code></div>
+        </section>
+
+        <section class="tool-panel" id="panel-git" role="tabpanel" aria-labelledby="tab-git" data-panel="git" hidden="">
+          <div class="panel-heading"><div><div class="panel-kicker" data-i18n="git.step">STEP 03 · SHIP IT</div><h2 data-i18n="git.title">Push to GitHub</h2><p data-i18n="git.subtitle">Send your extracted project to a repository you own.</p></div><span class="github-mark" aria-hidden="true">GH</span></div>
+          <form id="gitForm" class="git-form" novalidate="">
+            <label class="field-label" for="repoUrl" data-i18n="git.repoLabel">REPOSITORY URL</label><div class="input-wrap"><span class="input-prefix" aria-hidden="true">↗</span><input id="repoUrl" name="repoUrl" type="url" value="https://github.com/onegayunicorn/zipwork.git" placeholder="https://github.com/you/project" data-i18n-placeholder="git.repoPlaceholder" autocomplete="url" required=""><span class="input-suffix">HTTPS</span></div>
+            <div class="field-hint" data-i18n="git.repoHint">Use the HTTPS URL for an existing GitHub repository.</div>
+            <label class="field-label token-label" for="token" data-i18n="git.tokenLabel">PERSONAL ACCESS TOKEN</label><div class="input-wrap"><span class="input-prefix" aria-hidden="true">♢</span><input id="token" name="token" type="password" placeholder="ghp_••••••••••••••••••••" data-i18n-placeholder="git.tokenPlaceholder" autocomplete="new-password" required=""><button class="reveal-button" id="revealToken" type="button" aria-label="Show token" data-i18n-aria-label="git.reveal">Show</button></div>
+            <div class="field-hint token-hint"><span class="hint-lock" aria-hidden="true">▣</span><span data-i18n="git.tokenHint">Used only for this request. We never store or display your token.</span></div>
+            <label class="field-label branch-label" for="branch" data-i18n="git.branchLabel">TARGET BRANCH</label><div class="input-wrap"><span class="input-prefix branch-prefix" aria-hidden="true">⑂</span><input id="branch" name="branch" type="text" value="main" placeholder="main" data-i18n-placeholder="git.branchPlaceholder" autocomplete="off"></div>
+            <div class="form-footer"><span class="form-note" id="gitStatus" data-i18n="git.ready">Ready when your files are extracted.</span><button class="primary-button" id="pushButton" type="submit"><span data-i18n="git.push">Push to GitHub</span><span aria-hidden="true">↗</span></button></div>
+          </form>
+        </section>
+
+        <section class="tool-panel" id="panel-download" role="tabpanel" aria-labelledby="tab-download" data-panel="download" hidden="">
+          <div class="panel-heading"><div><div class="panel-kicker" data-i18n="download.step">STEP 04 · TAKE IT WITH YOU</div><h2 data-i18n="download.title">Your archive, your way</h2><p data-i18n="download.subtitle">Save the original ZIP or package the extracted files again.</p></div><span class="download-symbol" aria-hidden="true">↓</span></div>
+          <div class="download-options"><article class="download-card"><div class="download-card-top"><span class="download-file-icon">ZIP</span><span class="download-status" id="originalStatus" data-i18n="download.ready">READY</span></div><h3 data-i18n="download.originalTitle">Original archive</h3><p data-i18n="download.originalBody">A byte-for-byte copy of the ZIP you uploaded.</p><button class="outline-button" id="downloadOriginal" type="button"><span data-i18n="download.originalButton">Download original</span><span aria-hidden="true">↓</span></button></article><article class="download-card repack-card"><div class="download-card-top"><span class="download-file-icon repack-icon">↻</span><span class="download-status muted-status" id="repackStatus" data-i18n="download.notMade">NOT CREATED</span></div><h3 data-i18n="download.repackTitle">Repacked archive</h3><p data-i18n="download.repackBody">Create a fresh ZIP from the extracted project files.</p><button class="outline-button" id="repackButton" type="button"><span data-i18n="download.repackButton">Create new ZIP</span><span aria-hidden="true">↗</span></button><a id="downloadRepacked" class="text-action repack-download" href="#" hidden="" data-i18n="download.getRepacked">Download repacked ZIP ↓</a></article></div>
+          <div class="download-note"><span aria-hidden="true">i</span><p data-i18n="download.note">Downloads are served by your configured backend. If your server returns a path rather than a download URL for repacked files, add a matching download endpoint to your API.</p></div>
+        </section>
+
+        <section class="tool-panel" id="panel-publish" role="tabpanel" aria-labelledby="tab-publish" data-panel="publish" hidden="">
+          <div class="panel-heading"><div><div class="panel-kicker" data-i18n="publish.step">APP REPOSITORY · DEPLOY</div><h2 data-i18n="publish.title">Publish this app</h2><p data-i18n="publish.subtitle">Commit this app’s files directly to your repository, then configure GitHub Pages.</p></div><span class="github-mark" aria-hidden="true">GH</span></div>
+          <div class="publish-notice"><strong data-i18n="publish.archiveTitle">No ZIP upload needed</strong><p data-i18n="publish.archiveBody">Publish the current app files and folders directly from this workspace. Existing repository files are preserved; only matching app files are updated.</p></div>
+          <div class="publish-grid">
+            <section class="publish-card" aria-labelledby="publishPushTitle">
+              <div class="aside-label" data-i18n="publish.pushKicker">SOURCE COMMIT</div><h3 id="publishPushTitle" data-i18n="publish.pushTitle">Commit and push app files</h3><p data-i18n="publish.pushBody">Create a separate Git commit containing this app’s source files and folders, directly through GitHub.</p>
+              <label class="field-label" for="publishRepo" data-i18n="publish.repoLabel">APP REPOSITORY URL</label><div class="input-wrap"><span class="input-prefix" aria-hidden="true">↗</span><input id="publishRepo" type="url" value="https://github.com/onegayunicorn/zipwork.git" autocomplete="url" required=""></div>
+              <label class="field-label publish-field" for="publishToken" data-i18n="publish.tokenLabel">PERSONAL ACCESS TOKEN</label><div class="input-wrap"><span class="input-prefix" aria-hidden="true">♢</span><input id="publishToken" type="password" autocomplete="new-password" required=""><button class="reveal-button" id="publishReveal" type="button" aria-label="Show token" data-i18n-aria-label="git.reveal" data-i18n="git.show">Show</button></div>
+              <label class="field-label publish-field" for="publishBranch" data-i18n="publish.branchLabel">TARGET BRANCH</label><div class="input-wrap"><span class="input-prefix branch-prefix" aria-hidden="true">⑂</span><input id="publishBranch" type="text" value="main" autocomplete="off" required=""></div>
+              <div class="field-hint" data-i18n="publish.tokenHint">Token is used for this request only and is never saved. Grant repository Contents read/write permission.</div>
+              <button class="primary-button publish-action" id="publishPush" type="button"><span data-i18n="publish.pushButton">Commit &amp; push app files</span><span aria-hidden="true">↗</span></button>
+            </section>
+            <section class="publish-card pages-card" aria-labelledby="pagesTitle">
+              <div class="aside-label" data-i18n="publish.pagesKicker">STATIC HOSTING</div><h3 id="pagesTitle" data-i18n="publish.pagesTitle">Launch with GitHub Pages</h3><p data-i18n="publish.pagesBody">Turn on Pages for this repository and branch. Once GitHub finishes building, use the generated link to open the hosted site.</p>
+              <label class="field-label" for="pagesPath" data-i18n="publish.pagesPathLabel">PUBLISH FROM</label><div class="input-wrap select-wrap"><span class="input-prefix" aria-hidden="true">⌂</span><select id="pagesPath"><option value="/" data-i18n="publish.root">Repository root ( / )</option><option value="/docs" data-i18n="publish.docs">/docs folder</option></select></div>
+              <div class="publish-permission" data-i18n="publish.pagesPermission">Pages setup needs a token with Pages write access. GitHub Pages hosts static files only; run your API separately and set its URL in API settings.</div>
+              <button class="outline-button pages-action" id="pagesSetup" type="button"><span data-i18n="publish.pagesButton">Set up GitHub Pages</span><span aria-hidden="true">↗</span></button>
+              <p class="pages-status" id="pagesStatus" data-i18n="publish.pagesNotReady">Pages has not been configured from here yet.</p>
+              <a class="text-action pages-link" id="pagesLaunch" href="#" target="_blank" rel="noopener noreferrer" hidden="" data-i18n="publish.launch">Open hosted app ↗</a>
+            </section>
+          </div>
+        </section>
+
+        <section id="apiSettings" class="settings-panel" hidden="" aria-labelledby="apiSettingsTitle"><div class="settings-heading"><div><div class="panel-kicker" data-i18n="settings.kicker">CONNECTION</div><h2 id="apiSettingsTitle" data-i18n="settings.title">Backend API</h2></div><button id="closeSettings" class="close-button" type="button" aria-label="Close API settings" data-i18n-aria-label="settings.close">×</button></div><p data-i18n="settings.body">Point Zipwork to your running Express API. Leave blank to use this page's origin.</p><label class="field-label" for="apiBase" data-i18n="settings.label">API BASE URL</label><div class="settings-input-row"><input id="apiBase" type="url" placeholder="https://api.example.com" data-i18n-placeholder="settings.placeholder"><button class="primary-button" id="saveApi" type="button" data-i18n="settings.save">Save URL</button></div><small class="settings-help" data-i18n="settings.help">For Vite projects, this can be set with VITE_API_URL when building the frontend.</small></section>
+        <footer class="page-footer"><span data-i18n="footer.caption">A calmer way to move your code.</span><span><span class="footer-dot"></span><span data-i18n="footer.version">ZIPWORK · VERSION 1.0</span></span></footer>
+      </div>
+    </main>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+  <div class="busy-overlay" id="busyOverlay" hidden=""><div class="busy-card" role="status"><span class="spinner"></span><strong id="busyText" data-i18n="busy.working">Working on it…</strong></div></div>
+  
+<script>
+(function() {
+  'use strict';
+
+  // Prevent double-initialization
+  if (window.__miniappPreviewInstrumented) return;
+  window.__miniappPreviewInstrumented = true;
+
+  var MAX_MESSAGE_LENGTH = 2000;
+  var MAX_MESSAGES_PER_ENTRY = 10;
+  var MAX_BUFFER_ENTRIES = 500;
+
+  function generateSessionId() {
+    try {
+      if (window.crypto && window.crypto.getRandomValues) {
+        var bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        var hex = '';
+        for (var i = 0; i < bytes.length; i++) {
+          var h = bytes[i].toString(16);
+          if (h.length === 1) h = '0' + h;
+          hex += h;
+        }
+        return hex;
+      }
+    } catch (e) {}
+    return String(Date.now()) + '-' + Math.random().toString(16).slice(2);
+  }
+
+  var sessionId = generateSessionId();
+  var seq = 0;
+  var buffer = [];
+  // Set when signalReady() fires; null until then. Ships in the backlog
+  // snapshot so the builder can tell a booted app from a dead shell.
+  var readyAt = null;
+
+  // Boot snapshot computed at backlog-request time: visible text volume and
+  // interactive element count are the hardened boot criteria (an app with a
+  // silent console but ~0 text and 0 interactive elements is a broken shell).
+  function computeSnapshot() {
+    try {
+      return {
+        bodyTextChars: (document.body ? document.body.innerText.trim().length : 0),
+        interactiveCount: document.querySelectorAll('button, a[href], input, select, textarea, [role="button"]').length,
+        readyAt: readyAt
+      };
+    } catch (e) {
+      return { bodyTextChars: 0, interactiveCount: 0, readyAt: readyAt };
+    }
+  }
+
+  function clampBuffer() {
+    if (buffer.length > MAX_BUFFER_ENTRIES) {
+      buffer.splice(0, buffer.length - MAX_BUFFER_ENTRIES);
+    }
+  }
+
+  // Helper to safely stringify and truncate messages
+  function safeStringify(val) {
+    if (val === null) return 'null';
+    if (val === undefined) return 'undefined';
+    if (typeof val === 'string') {
+      return val.length > MAX_MESSAGE_LENGTH
+        ? val.slice(0, MAX_MESSAGE_LENGTH) + '...'
+        : val;
+    }
+    if (typeof val === 'number' || typeof val === 'boolean') {
+      return String(val);
+    }
+    if (val instanceof Error) {
+      return val.stack || val.message || String(val);
+    }
+    try {
+      var str = JSON.stringify(val, null, 2);
+      return str.length > MAX_MESSAGE_LENGTH
+        ? str.slice(0, MAX_MESSAGE_LENGTH) + '...'
+        : str;
+    } catch (e) {
+      try {
+        return String(val);
+      } catch (e2) {
+        return '[Unserializable]';
+      }
+    }
+  }
+
+  function postToParent(payload, targetOrigin) {
+    if (!window.parent || window.parent === window) return;
+    try {
+      window.parent.postMessage(payload, targetOrigin || '*');
+    } catch (e) {
+      // Silently ignore postMessage errors
+    }
+  }
+
+  function record(level, messages, meta) {
+    seq += 1;
+    var entry = {
+      type: 'miniapp-console',
+      sessionId: sessionId,
+      seq: seq,
+      level: level,
+      messages: messages,
+      ts: Date.now()
+    };
+    if (meta && typeof meta === 'object') {
+      entry.meta = meta;
+    }
+    buffer.push(entry);
+    clampBuffer();
+    postToParent(entry, '*');
+  }
+
+  function recordArgs(level, args, meta) {
+    var messages = [];
+    var len = Math.min(args.length, MAX_MESSAGES_PER_ENTRY);
+    for (var i = 0; i < len; i++) {
+      messages.push(safeStringify(args[i]));
+    }
+    if (args.length > MAX_MESSAGES_PER_ENTRY) {
+      messages.push('... and ' + (args.length - MAX_MESSAGES_PER_ENTRY) + ' more');
+    }
+    record(level, messages, meta);
+  }
+
+  // Save original console methods
+  var origLog = console.log;
+  var origWarn = console.warn;
+  var origError = console.error;
+
+  // Override console methods
+  console.log = function() {
+    recordArgs('log', arguments);
+    return origLog.apply(console, arguments);
+  };
+
+  console.warn = function() {
+    recordArgs('warn', arguments);
+    return origWarn.apply(console, arguments);
+  };
+
+  console.error = function() {
+    recordArgs('error', arguments);
+    return origError.apply(console, arguments);
+  };
+
+  function formatResourceTarget(target) {
+    try {
+      if (!target) return null;
+      var tag = (target.tagName || '').toString().toLowerCase();
+      var url = '';
+      if (tag === 'script') url = target.src || '';
+      else if (tag === 'link') url = target.href || '';
+      else if (tag === 'img') url = target.src || '';
+      else if (tag === 'audio' || tag === 'video') url = target.src || '';
+      else url = target.src || target.href || '';
+      return { tag: tag || 'unknown', url: url || '' };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function onCaptureError(event) {
+    try {
+      // Resource load errors: event.target is the element that failed to load.
+      if (event && event.target && event.target !== window) {
+        var info = formatResourceTarget(event.target);
+        if (info) {
+          record(
+            'error',
+            ['Resource failed to load: ' + info.tag + ' ' + info.url],
+            { kind: 'resource-error', tag: info.tag, url: info.url }
+          );
+          return;
+        }
+      }
+
+      // Some browsers also deliver ErrorEvent objects here.
+      if (event && typeof event.message === 'string') {
+        var message = event.message || 'Unknown error';
+        var source = event.filename || '';
+        var line = event.lineno || 0;
+        var col = event.colno || 0;
+        var stack = event.error && event.error.stack ? event.error.stack : '';
+
+        var errorMsg = message;
+        if (source) {
+          errorMsg += ' at ' + source;
+          if (line) {
+            errorMsg += ':' + line;
+            if (col) errorMsg += ':' + col;
+          }
+        }
+        if (stack && errorMsg.indexOf(stack) === -1) {
+          errorMsg += '\n' + stack;
+        }
+
+        record('error', [errorMsg], {
+          kind: 'js-error-event',
+          filename: source,
+          lineno: line,
+          colno: col
+        });
+      }
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // Capture resource load errors (and some JS errors) in capture phase.
+  window.addEventListener('error', onCaptureError, true);
+
+  // Capture unhandled promise rejections
+  window.addEventListener('unhandledrejection', function(event) {
+    var reason = event.reason;
+    var message = 'Unhandled Promise Rejection: ';
+
+    if (reason instanceof Error) {
+      message += reason.stack || reason.message || String(reason);
+    } else {
+      message += safeStringify(reason);
+    }
+
+    record('error', [message], { kind: 'unhandledrejection' });
+  });
+
+  // Capture CSP violations when supported (JS-only)
+  try {
+    document.addEventListener('securitypolicyviolation', function(event) {
+      try {
+        var violated = event.violatedDirective || event.effectiveDirective || '';
+        var blocked = event.blockedURI || '';
+        var srcFile = event.sourceFile || '';
+        var line = event.lineNumber || 0;
+        var col = event.columnNumber || 0;
+        var sample = event.sample || '';
+        var msg = 'CSP Violation: ' + violated;
+        if (blocked) msg += ' blocked=' + blocked;
+        if (srcFile) {
+          msg += ' at ' + srcFile;
+          if (line) {
+            msg += ':' + line;
+            if (col) msg += ':' + col;
+          }
+        }
+        if (sample) msg += ' sample=' + sample;
+
+        record('error', [msg], {
+          kind: 'csp-violation',
+          violatedDirective: violated,
+          blockedURI: blocked,
+          sourceFile: srcFile,
+          lineNumber: line,
+          columnNumber: col,
+          disposition: event.disposition || ''
+        });
+      } catch (e) {}
+    });
+  } catch (e) {}
+
+  // Worker / SharedWorker error capture (best-effort)
+  function attachWorkerListeners(workerLike, scriptUrl, workerKind) {
+    if (!workerLike || !workerLike.addEventListener) return;
+    try {
+      workerLike.addEventListener('error', function(ev) {
+        try {
+          var msg = ev && ev.message ? String(ev.message) : 'Worker error';
+          var file = ev && ev.filename ? String(ev.filename) : '';
+          var line = ev && ev.lineno ? Number(ev.lineno) : 0;
+          var col = ev && ev.colno ? Number(ev.colno) : 0;
+          var stack = ev && ev.error && ev.error.stack ? String(ev.error.stack) : '';
+
+          var combined = msg;
+          if (file) {
+            combined += ' at ' + file;
+            if (line) {
+              combined += ':' + line;
+              if (col) combined += ':' + col;
+            }
+          }
+          if (stack && combined.indexOf(stack) === -1) {
+            combined += '\n' + stack;
+          }
+
+          record('error', [combined], {
+            kind: 'worker-error',
+            workerKind: workerKind,
+            scriptUrl: scriptUrl || ''
+          });
+        } catch (e) {}
+      });
+
+      workerLike.addEventListener('messageerror', function() {
+        record('error', ['Worker messageerror'], {
+          kind: 'worker-messageerror',
+          workerKind: workerKind,
+          scriptUrl: scriptUrl || ''
+        });
+      });
+    } catch (e) {}
+  }
+
+  var patchedWorkers = { worker: false, sharedworker: false };
+
+  function patchWorkerConstructor(name) {
+    try {
+      if (name === 'Worker' && patchedWorkers.worker) return;
+      if (name === 'SharedWorker' && patchedWorkers.sharedworker) return;
+
+      var Original = window[name];
+      if (typeof Original !== 'function') return;
+
+      function Patched(scriptURL, options) {
+        var instance = new Original(scriptURL, options);
+        try {
+          if (name === 'SharedWorker') {
+            attachWorkerListeners(instance, scriptURL, 'sharedworker');
+            if (instance.port) {
+              attachWorkerListeners(instance.port, scriptURL, 'sharedworker-port');
+            }
+          } else {
+            attachWorkerListeners(instance, scriptURL, 'worker');
+          }
+        } catch (e) {}
+        return instance;
+      }
+
+      Patched.prototype = Original.prototype;
+      try {
+        Object.setPrototypeOf(Patched, Original);
+      } catch (e) {}
+
+      window[name] = Patched;
+
+      if (name === 'Worker') patchedWorkers.worker = true;
+      if (name === 'SharedWorker') patchedWorkers.sharedworker = true;
+    } catch (e) {}
+  }
+
+  patchWorkerConstructor('Worker');
+  patchWorkerConstructor('SharedWorker');
+
+  // Handle screenshot requests from parent
+  var html2canvasPromise = null;
+
+  function ensureHtml2Canvas() {
+    if (typeof html2canvas === 'function') {
+      return Promise.resolve(html2canvas);
+    }
+    if (html2canvasPromise) return html2canvasPromise;
+
+    html2canvasPromise = new Promise(function(resolve, reject) {
+      try {
+        var script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+        script.async = true;
+        script.onload = function() {
+          if (typeof html2canvas === 'function') {
+            resolve(html2canvas);
+          } else {
+            reject(new Error('html2canvas loaded but not available'));
+          }
+        };
+        script.onerror = function() {
+          reject(new Error('Failed to load html2canvas'));
+        };
+        (document.head || document.documentElement || document.body).appendChild(script);
+      } catch (e) {
+        reject(e);
+      }
+    });
+
+    return html2canvasPromise;
+  }
+
+  window.addEventListener('message', function(event) {
+    // Only respond to parent window
+    if (event.source !== window.parent) return;
+
+    if (event.data && event.data.type === 'miniapp-parent-request-backlog') {
+      try {
+        postToParent({
+          type: 'miniapp-console-backlog',
+          sessionId: sessionId,
+          lastSeq: seq,
+          entries: buffer.slice(0),
+          snapshot: computeSnapshot(),
+          ts: Date.now()
+        }, event.origin || '*');
+      } catch (e) {}
+      return;
+    }
+
+    if (!event.data || event.data.type !== 'request-miniapp-screenshot') return;
+
+    // Check if html2canvas is available
+    // Capture screenshot
+    ensureHtml2Canvas()
+      .then(function() {
+        return html2canvas(document.body, {
+          useCORS: true,
+          allowTaint: true,
+          scale: window.devicePixelRatio || 1,
+          logging: false,
+          backgroundColor: null
+        });
+      })
+      .then(function(canvas) {
+        var dataUrl = canvas.toDataURL('image/png');
+        try {
+          event.source.postMessage({
+            type: 'miniapp-screenshot',
+            imageDataUrl: dataUrl,
+            ts: Date.now()
+          }, event.origin || '*');
+        } catch (e) {
+          try {
+            event.source.postMessage({
+              type: 'miniapp-screenshot-error',
+              error: 'Failed to send screenshot: ' + String(e)
+            }, event.origin || '*');
+          } catch (e2) {}
+        }
+      })
+      .catch(function(err) {
+        try {
+          event.source.postMessage({
+            type: 'miniapp-screenshot-error',
+            error: String(err)
+          }, event.origin || '*');
+        } catch (e) {}
+      });
+  });
+
+  // Signal that the preview is ready
+  function signalReady() {
+    try {
+      readyAt = Math.round(performance.now());
+    } catch (e) {}
+    if (!window.parent || window.parent === window) return;
+    try {
+      window.parent.postMessage({
+        type: 'miniapp-preview-ready',
+        sessionId: sessionId,
+        ts: Date.now()
+      }, '*');
+    } catch (e) {}
+  }
+
+  // Signal ready on DOMContentLoaded or immediately if already loaded
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', signalReady);
+  } else {
+    // DOM already loaded, signal ready after a small delay to ensure scripts have run
+    setTimeout(signalReady, 100);
+  }
+})();
+</script><script src="https://miniapps.ai/sdk/miniapps-ai-v1.js"></script><script src="https://miniapps.ai/sdk/miniapp-i18n-v1.js"></script><script type="module" src="main.js"></script>
+
+</body></html>
