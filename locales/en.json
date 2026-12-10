@@ -214,6 +214,8 @@
     "extractList": "Extraction finished, but the file list could not be loaded.",
     "zipOnly": "Choose a ZIP archive. Use a .zip file or a file identified as ZIP by your device.",
     "emptyZip": "This file is empty. Choose a ZIP archive with content.",
+    "uploadUnauthorized": "The upload API at {endpoint} returned 401 (unauthorized). This uploader does not send login credentials.{detail} Check the API URL and configure the API to accept this app or add its required authentication.",
+    "uploadForbidden": "The upload API at {endpoint} returned 403 (forbidden). The server blocked the request.{detail} Check upload permissions, allowed origins, and proxy or firewall rules. If this app is on GitHub Pages, set API settings to a separately hosted backend; Pages cannot handle uploads.",
     "uploadTooLarge": "This ZIP is larger than the server allows. Try a smaller archive or raise the upload limit on your server.",
     "uploadType": "The server rejected this file type. Choose a standard .zip archive.",
     "invalidArchive": "The server could not read this archive. Re-create the ZIP and try again.",

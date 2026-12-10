@@ -24,8 +24,10 @@ export function initUpload({ $, apiUrl, t, notify, state, saveState, updateProje
     $('#browseButton').disabled = true;
 
     const request = new XMLHttpRequest();
-    request.open('POST', apiUrl('/api/files/upload'));
-    request.timeout = 10 * 60 * 1000;
+    const endpoint = apiUrl('/api/files/upload');
+    request.open('POST', endpoint);
+    let endpointOrigin = endpoint;
+    try { endpointOrigin = new URL(endpoint, window.location.href).origin; } catch (_) { /* Keep the configured endpoint as a fallback. */ }
     request.timeout = 10 * 60 * 1000;
     const finishUpload = () => {
       state.uploading = false;
@@ -43,13 +45,17 @@ export function initUpload({ $, apiUrl, t, notify, state, saveState, updateProje
           let message = '';
           try {
             const body = JSON.parse(request.responseText);
-            message = typeof body.message === 'string' ? body.message : '';
-          } catch (_) { /* Use the friendly status message for non-JSON responses. */ }
-          const statusMessage = request.status === 413 ? t('errors.uploadTooLarge')
+            const serverMessage = body?.message ?? body?.error ?? body?.detail;
+            message = typeof serverMessage === 'string' ? serverMessage.trim().slice(0, 180) : '';
+          } catch (_) { /* Use the friendly status message for non-JSON errors. */ }
+          const detail = message ? ` Server says: ${message}` : '';
+          const statusMessage = request.status === 401 ? t('errors.uploadUnauthorized', { endpoint: endpointOrigin, detail })
+            : request.status === 403 ? t('errors.uploadForbidden', { endpoint: endpointOrigin, detail })
+              : request.status === 413 ? t('errors.uploadTooLarge')
             : request.status === 415 ? t('errors.uploadType')
               : request.status === 422 ? t('errors.invalidArchive')
                 : request.status >= 500 ? t('errors.uploadServer') : '';
-          throw new Error(message || statusMessage || `${t('errors.uploadFailed')} (${request.status})`);
+          throw new Error(statusMessage || `${t('errors.uploadFailed')} (${request.status})${detail}`);
         }
         const data = JSON.parse(request.responseText);
         if (!data.id) throw new Error(t('errors.badUpload'));
