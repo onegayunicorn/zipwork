@@ -1,4 +1,5 @@
 import { initPublish } from './publish.js';
+import { initUpload } from './upload.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   let fallbackCatalog = {};
@@ -17,7 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => Array.from(document.querySelectorAll(selector));
-  const state = { zipId: '', filename: '', extracted: false, files: [], repo: '', branch: 'main', repackedUrl: '', busy: false };
+  const state = { zipId: '', filename: '', extracted: false, files: [], repo: '', branch: 'main', repackedUrl: '', busy: false, uploading: false };
   const storage = window.miniappsAI?.storage;
   let apiBase = (window.VITE_API_URL || window.__VITE_API_URL__ || '').trim().replace(/\/$/, '');
 
@@ -225,61 +226,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
-  const uploadFile = (file) => {
-    if (!file) return;
-    if (!file.name.toLowerCase().endsWith('.zip')) {
-      notify(t('errors.zipOnly'), 'error');
-      return;
-    }
-    const form = new FormData();
-    form.append('file', file);
-    $('#uploadProgress').hidden = false;
-    $('#uploadFileName').textContent = file.name;
-    $('#uploadPercent').textContent = '0%';
-    $('#progressBar').style.width = '0%';
-    $('#browseButton').disabled = true;
-    const request = new XMLHttpRequest();
-    request.open('POST', apiUrl('/api/files/upload'));
-    request.upload.addEventListener('progress', (event) => {
-      if (!event.lengthComputable) return;
-      const percent = Math.round((event.loaded / event.total) * 100);
-      $('#uploadPercent').textContent = `${percent}%`;
-      $('#progressBar').style.width = `${percent}%`;
-    });
-    request.addEventListener('load', async () => {
-      $('#browseButton').disabled = false;
-      try {
-        if (request.status < 200 || request.status >= 300) {
-          let message = '';
-          try { message = JSON.parse(request.responseText).message || ''; } catch (_) { /* Ignore non-JSON error bodies. */ }
-          throw new Error(message || `${t('errors.uploadFailed')} (${request.status})`);
-        }
-        const data = JSON.parse(request.responseText);
-        if (!data.id) throw new Error(t('errors.badUpload'));
-        state.zipId = String(data.id);
-        state.filename = String(data.filename || file.name);
-        state.extracted = false;
-        state.files = [];
-        state.repo = '';
-        state.branch = 'main';
-        state.repackedUrl = '';
-        $('#token').value = '';
-        $('#branch').value = 'main';
-        $('#selectedFile').hidden = true;
-        await saveState();
-        updateProjectUI();
-        notify(t('success.uploaded'));
-      } catch (error) { notify(error.message || t('errors.uploadFailed'), 'error'); }
-      finally { window.setTimeout(() => { $('#uploadProgress').hidden = true; }, 700); }
-    });
-    request.addEventListener('error', () => {
-      $('#browseButton').disabled = false;
-      $('#uploadProgress').hidden = true;
-      notify(t('errors.network'), 'error');
-    });
-    request.send(form);
-  };
-
   const extractArchive = async () => {
     if (!state.zipId) return notify(t('errors.uploadFirst'), 'error');
     if (state.extracted) return;
@@ -382,13 +328,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $$('.tab-button, .nav-item, [data-view="upload"]:not(.nav-item):not(.tab-button)').forEach((button) => {
     if (button.matches('.tab-button, .nav-item, .text-action')) button.addEventListener('click', () => switchView(button.dataset.view));
   });
-  $('#dropZone').addEventListener('click', (event) => { if (!event.target.closest('#browseButton')) $('#zipInput').click(); });
-  $('#dropZone').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); $('#zipInput').click(); } });
-  $('#browseButton').addEventListener('click', (event) => { event.stopPropagation(); $('#zipInput').click(); });
-  $('#zipInput').addEventListener('change', (event) => { uploadFile(event.target.files?.[0]); event.target.value = ''; });
-  ['dragenter', 'dragover'].forEach((name) => $('#dropZone').addEventListener(name, (event) => { event.preventDefault(); $('#dropZone').classList.add('dragging'); }));
-  ['dragleave', 'drop'].forEach((name) => $('#dropZone').addEventListener(name, (event) => { event.preventDefault(); $('#dropZone').classList.remove('dragging'); }));
-  $('#dropZone').addEventListener('drop', (event) => uploadFile(event.dataTransfer?.files?.[0]));
+  initUpload({ $, apiUrl, t, notify, state, saveState, updateProjectUI });
   $('#extractButton').addEventListener('click', extractArchive);
   $('#refreshFiles').addEventListener('click', async () => { if (await loadFiles()) notify(t('success.refreshed')); });
   $('#gitForm').addEventListener('submit', pushToGit);

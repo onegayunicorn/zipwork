@@ -1,4 +1,4 @@
-const APP_FILES = ['index.html', 'styles.css', 'main.js', 'publish.js', 'manifest.webmanifest', 'sw.js', 'icon.svg', 'locales/en.json', 'miniapp.i18n.json'];
+const APP_FILES = ['index.html', 'styles.css', 'main.js', 'upload.js', 'publish.js', 'manifest.webmanifest', 'sw.js', 'icon.svg', 'locales/en.json', 'miniapp.i18n.json'];
 const API_ROOT = 'https://api.github.com';
 
 export function initPublish({ $, t, setBusy, notify }) {
